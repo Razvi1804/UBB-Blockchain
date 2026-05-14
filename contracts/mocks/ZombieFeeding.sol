@@ -44,8 +44,14 @@ contract ZombieFeeding is ZombieFactory {
     require(_isReady(myZombie));
     _targetDna = _targetDna % dnaModulus;
     uint256 newDna = (myZombie.dna + _targetDna) / 2;
-    if (keccak256(abi.encodePacked(_species)) == keccak256(abi.encodePacked("kitty"))) {
+    bytes32 speciesHash = keccak256(abi.encodePacked(_species));
+
+    if (speciesHash == keccak256(abi.encodePacked("kitty"))) {
       newDna = newDna - newDna % 100 + 99;
+    } else if (speciesHash == keccak256(abi.encodePacked("rare"))) {
+      // Feeding on a "rare" levels up the parent zombie by 2 and marks the DNA
+      myZombie.level += 2;
+      newDna = newDna - newDna % 100 + 88;
     }
     _createZombie("NoName", newDna);
     _triggerCooldown(myZombie);
@@ -55,5 +61,9 @@ contract ZombieFeeding is ZombieFactory {
     uint256 kittyDna;
     (,,,,,,,,,kittyDna) = kittyContract.getKitty(_kittyId);
     feedAndMultiply(_zombieId, kittyDna, "kitty");
+  }
+
+  function feedOnRare(uint256 _zombieId, uint256 _rareDna) external {
+    feedAndMultiply(_zombieId, _rareDna, "rare");
   }
 }

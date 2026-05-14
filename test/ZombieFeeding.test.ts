@@ -108,4 +108,41 @@ describe("ZombieFeeding", function () {
       ).to.be.reverted;
     });
   });
+
+  describe("Rare feeding", function () {
+    it("Should feed on rare and create new zombie, leveling parent by 2", async function () {
+      await time.increase(86400);
+
+      const parentBefore = await zombieOwnership.zombies(0);
+      const zombiesBefore = await zombieOwnership.getZombiesByOwner(owner.address);
+      expect(zombiesBefore.length).to.equal(1);
+
+      const rareDna = 7777777777777700n;
+      await zombieOwnership.feedOnRare(0, rareDna);
+
+      const parentAfter = await zombieOwnership.zombies(0);
+      expect(parentAfter.level).to.equal(parentBefore.level + 2n);
+
+      const zombiesAfter = await zombieOwnership.getZombiesByOwner(owner.address);
+      expect(zombiesAfter.length).to.equal(2);
+
+      const newZombie = await zombieOwnership.zombies(2);
+      expect(newZombie.name).to.equal("NoName");
+      expect(Number(newZombie.dna) % 100).to.equal(88);
+    });
+
+    it("Should only allow owner of zombie to feed on rare", async function () {
+      await time.increase(86400);
+
+      await expect(
+        zombieOwnership.connect(addr1).feedOnRare(0, 123n)
+      ).to.be.reverted;
+    });
+
+    it("Should not allow rare feeding before cooldown", async function () {
+      await expect(
+        zombieOwnership.feedOnRare(0, 123n)
+      ).to.be.reverted;
+    });
+  });
 });

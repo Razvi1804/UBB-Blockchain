@@ -189,4 +189,72 @@ describe("ZombieHelper", function () {
       expect(ownerZombies.length).to.equal(2);
     });
   });
+
+  describe("buySkill", function () {
+    it("Should allow buying a skill for level 2+ zombies with correct fee", async function () {
+      const levelUpFee = ethers.parseEther("0.001");
+      await zombieOwnership.levelUp(0, { value: levelUpFee });
+
+      const skillFee = ethers.parseEther("0.002");
+      await zombieOwnership.buySkill(0, 3, { value: skillFee });
+
+      const zombie = await zombieOwnership.zombies(0);
+      expect(zombie.skill).to.equal(3);
+    });
+
+    it("Should revert if zombie is below level 2", async function () {
+      const skillFee = ethers.parseEther("0.002");
+      await expect(
+        zombieOwnership.buySkill(0, 1, { value: skillFee })
+      ).to.be.reverted;
+    });
+
+    it("Should revert if incorrect skill fee is paid", async function () {
+      const levelUpFee = ethers.parseEther("0.001");
+      await zombieOwnership.levelUp(0, { value: levelUpFee });
+
+      const wrongFee = ethers.parseEther("0.001");
+      await expect(
+        zombieOwnership.buySkill(0, 2, { value: wrongFee })
+      ).to.be.reverted;
+    });
+
+    it("Should only allow owner of zombie to buy a skill", async function () {
+      const levelUpFee = ethers.parseEther("0.001");
+      await zombieOwnership.levelUp(0, { value: levelUpFee });
+
+      const skillFee = ethers.parseEther("0.002");
+      await expect(
+        zombieOwnership.connect(addr1).buySkill(0, 2, { value: skillFee })
+      ).to.be.reverted;
+    });
+
+    it("Should not allow buying a skill twice", async function () {
+      const levelUpFee = ethers.parseEther("0.001");
+      await zombieOwnership.levelUp(0, { value: levelUpFee });
+
+      const skillFee = ethers.parseEther("0.002");
+      await zombieOwnership.buySkill(0, 5, { value: skillFee });
+
+      await expect(
+        zombieOwnership.buySkill(0, 6, { value: skillFee })
+      ).to.be.reverted;
+    });
+  });
+
+  describe("setSkillFee", function () {
+    it("Should allow owner to change skill fee", async function () {
+      const newFee = ethers.parseEther("0.003");
+      await zombieOwnership.setSkillFee(newFee);
+
+      expect(await zombieOwnership.skillFee()).to.equal(newFee);
+    });
+
+    it("Should not allow non-owner to change skill fee", async function () {
+      const newFee = ethers.parseEther("0.003");
+      await expect(
+        zombieOwnership.connect(addr1).setSkillFee(newFee)
+      ).to.be.reverted;
+    });
+  });
 });

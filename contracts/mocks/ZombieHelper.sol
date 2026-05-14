@@ -6,6 +6,9 @@ import "./ZombieFeeding.sol";
 contract ZombieHelper is ZombieFeeding {
 
   uint256 levelUpFee = 0.001 ether;
+  uint256 public skillFee = 0.002 ether;
+
+  event SkillPurchased(uint256 indexed zombieId, uint8 skill, uint256 price);
 
   modifier aboveLevel(uint256 _level, uint256 _zombieId) {
     require(zombies[_zombieId].level >= _level);
@@ -22,6 +25,10 @@ contract ZombieHelper is ZombieFeeding {
     levelUpFee = _fee;
   }
 
+  function setSkillFee(uint256 _fee) external onlyOwner {
+    skillFee = _fee;
+  }
+
   function levelUp(uint256 _zombieId) external payable {
     require(msg.value == levelUpFee);
     zombies[_zombieId].level++;
@@ -33,6 +40,15 @@ contract ZombieHelper is ZombieFeeding {
 
   function changeDna(uint256 _zombieId, uint256 _newDna) external aboveLevel(20, _zombieId) onlyOwnerOf(_zombieId) {
     zombies[_zombieId].dna = _newDna;
+  }
+
+  function buySkill(uint256 _zombieId, uint8 _skill) external payable aboveLevel(2, _zombieId) onlyOwnerOf(_zombieId) {
+    require(msg.value == skillFee);
+    require(_skill > 0, "Invalid skill");
+    require(zombies[_zombieId].skill == 0, "Skill already purchased");
+
+    zombies[_zombieId].skill = _skill;
+    emit SkillPurchased(_zombieId, _skill, msg.value);
   }
 
   function getZombiesByOwner(address _owner) external view returns(uint256[] memory) {

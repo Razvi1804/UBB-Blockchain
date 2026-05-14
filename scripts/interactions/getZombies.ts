@@ -61,6 +61,7 @@ async function main() {
     console.log(`  Name: ${zombie.name}`);
     console.log(`  DNA: ${zombie.dna}`);
     console.log(`  Level: ${zombie.level}`);
+    console.log(`  Skill: ${zombie.skill}`);
     console.log(`  Wins: ${zombie.winCount} | Losses: ${zombie.lossCount}`);
     console.log(`  Ready Time: ${isReady ? '✅ Ready' : `⏳ ${Math.floor(timeUntilReady / 60)} min ${timeUntilReady % 60} sec`}`);
     console.log("=".repeat(80));
@@ -70,6 +71,8 @@ async function main() {
   console.log("\n💡 Available Actions:");
   console.log("  • Level up: npm run interact:levelup");
   console.log("  • Change name: npm run interact:changename");
+  console.log("  • Buy skill: npm run interact:buyskill");
+  console.log("  • Feed on rare: npm run interact:feedrare");
   console.log("  • Attack: await contract.attack(myZombieId, targetZombieId)");
   console.log("  • Feed: await contract.feedOnKitty(zombieId, kittyId)");
 }

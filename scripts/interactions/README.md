@@ -108,6 +108,54 @@ ZOMBIE_ID=0 ZOMBIE_NAME="UltraZombie" npm run interact:changename
 
 ---
 
+### 5. Feed on Rare (NEW)
+
+Feed your zombie on a "rare" DNA source.
+
+**Command:**
+```bash
+ZOMBIE_ID=0 RARE_DNA=7777777777777700 npm run interact:feedrare
+```
+
+**Benefits:**
+- Parent zombie gains **+2 levels**
+- A new zombie is created (DNA ends in `88` as a marker)
+
+**Requirements:**
+- You must own the zombie
+- Zombie must be ready (cooldown passed)
+
+---
+
+### 6. Buy Skill (NEW)
+
+Buy a special skill for your zombie.
+
+**Command:**
+```bash
+ZOMBIE_ID=0 SKILL_ID=3 npm run interact:buyskill
+```
+
+**Cost:** 0.002 ETH (fee can be changed by contract owner)
+
+**Requirements:**
+- Zombie must be level 2 or higher
+- You must be the zombie owner
+- Can be purchased only once per zombie
+
+---
+
+### 7. Fast-forward time (Helper)
+
+Useful on local Hardhat node to bypass the 1-day cooldown.
+
+**Command:**
+```bash
+SECONDS=86400 npm run interact:ff
+```
+
+---
+
 ## 🔧 Environment Variables
 
 All scripts accept the following environment variables (optional):
@@ -118,6 +166,9 @@ All scripts accept the following environment variables (optional):
 | `ZOMBIE_ID` | - | Zombie ID (for specific operations) |
 | `ZOMBIE_NAME` | - | Zombie name |
 | `OWNER_ADDRESS` | Current signer | Owner address (for getZombies) |
+| `RARE_DNA` | - | Target DNA for rare feeding |
+| `SKILL_ID` | - | Skill ID to purchase (1..255) |
+| `SECONDS` | `86400` | Seconds to fast-forward (local Hardhat only) |
 
 ### Examples with custom CONTRACT_ADDRESS:
 
